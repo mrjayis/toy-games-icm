@@ -10,6 +10,8 @@ An interactive web app for understanding GTO toy games and how they inform tourn
 
 **Polarized vs Bluffcatcher** — The foundational river toy game. Adjust bet size and watch MDF, bluff frequency, and value EV update in real time with SVG charts.
 
+**Nuts, Air & SDV** — Session 2 of the toy-game series. Where the bluffcatcher's EV comes from (only from the bettor's checks), which hands count towards MDF, the KK/88/33 vs 99/77 scenarios, the indifference square of IP's betting volumes, a wardrobe-and-suitcase solver for full GTO at any bet size and combo count, and the 50%-equity and trap:SDV rules.
+
 **Trap Hands** — Extends the base model with traps in the defender's range. Visualizes how optimal bet sizing shrinks as trap frequency increases, with the formula `s* = 1/√(2T) − 1`.
 
 **ICM & Nash Limitations** — Why Nash equilibrium guarantees break down in tournament poker. Includes an EV leakage calculator using a proper Malmuth-Harville ICM model (bitmask DP) and a risk premium visualizer showing how calling thresholds shift under tournament pressure.

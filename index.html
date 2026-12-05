@@ -768,6 +768,43 @@ svg text {
   .ladder-row { grid-template-columns: 1.4rem 3.8rem minmax(0,1fr) 4.4rem 4.8rem; font-size: 0.72rem; padding: 0.3rem; }
   .ladder-row.is-start { grid-template-columns: 1.4rem minmax(0,1fr) 4.4rem 4.8rem; }
 }
+
+/* ═══════════════════════════════════ NUTS, AIR & SDV ═══════════════════════════════════ */
+.range-ladder { display: flex; flex-direction: column; gap: 0.4rem; }
+.rl-group { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); column-gap: 0.75rem; row-gap: 3px; }
+.rl-row {
+  grid-column: 1;
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: #f5f0e8;
+}
+.rl-brace {
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  align-self: center;
+  border-left: 2px solid var(--gold-dim);
+  padding-left: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--cream-dim);
+}
+.rl-trash .rl-brace { grid-row: 1; }
+.rl-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--red-bright);
+  border-top: 2px dashed var(--red-bright);
+  padding-top: 0.2rem;
+  margin: 0.2rem 0;
+}
+.mini-slider { flex: 1; min-width: 0; display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--cream-dim); }
+.wd-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cream-dim);
+  margin: 0.5rem 0 0.25rem;
+}
 </style>
 </head>
 <body>
@@ -782,6 +819,7 @@ svg text {
       <button class="nav-btn active" onclick="showSection('overview')">Overview</button>
       <button class="nav-btn" onclick="showSection('solving')">Solving Toy Games</button>
       <button class="nav-btn" onclick="showSection('polarized')">Polarized Game</button>
+      <button class="nav-btn" onclick="showSection('sdv')">Nuts, Air &amp; SDV</button>
       <button class="nav-btn" onclick="showSection('traps')">Trap Hands</button>
       <button class="nav-btn" onclick="showSection('icm')">ICM & Nash</button>
       <button class="nav-btn" onclick="showSection('synthesis')">Tournament Play</button>
@@ -1343,6 +1381,224 @@ svg text {
   </div>
 </div>
 
+<!-- ═══════════════════════════════ NUTS, AIR & SDV ═══════════════════════════════ -->
+<div id="sdv" class="section">
+  <div class="section-hero">
+    <div class="section-label">Toy Game 1b</div>
+    <h1>Nuts, Air &amp; Showdown Value</h1>
+    <p>Where the bluffcatcher's EV really comes from, why the nuts sometimes check, and how trapping protects your showdown value. Built on KK/88/33 vs 99/77.</p>
+  </div>
+
+  <!-- 1. IP's EV comes from OOP's checks -->
+  <div class="card">
+    <div class="card-title">1 · Where the Bluffcatcher's EV Comes From</div>
+    <div class="card-subtitle">River · Pot $100 · OOP: 50% nuts / 50% air, jams or checks · IP: bluffcatchers only</div>
+    <div class="grid-2">
+      <div>
+        <div class="control-group">
+          <div class="control-label"><span>OOP's jam size</span><span class="control-value" id="s1-s-display">$100</span></div>
+          <input type="range" id="s1-s" min="10" max="300" step="10" value="100" oninput="updateSdvBar()">
+          <div class="tick-row"><span class="tick tick-start">$10</span><span class="tick tick-end">$300</span></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">OOP jams</div><div class="stat-value" id="s1-jam">75%</div><div class="stat-formula">all nuts + s/(1+s) of air</div></div>
+          <div class="stat-box"><div class="stat-label">OOP checks</div><div class="stat-value" id="s1-chk">25%</div><div class="stat-formula">the air that gives up</div></div>
+          <div class="stat-box"><div class="stat-label">IP EV</div><div class="stat-value" id="s1-ip">$25</div><div class="stat-formula">check% × $100</div></div>
+          <div class="stat-box"><div class="stat-label">OOP EV</div><div class="stat-value" id="s1-oop">$75</div><div class="stat-formula">$100 − IP EV</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="chart-wrap" style="margin-top:0;">
+          <div class="chart-title">IP's EV, split by what OOP does</div>
+          <div class="range-bar" style="height:56px;">
+            <div class="range-segment" id="s1-bar-jam" style="background:#c0392b;color:#fff;"></div>
+            <div class="range-segment" id="s1-bar-chk" style="background:#27ae60;color:#fff;"></div>
+          </div>
+          <div class="range-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>Against a jam: IP EV = $0</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>Against a check: IP EV = $100</div>
+          </div>
+        </div>
+        <div class="insight-box">
+          <strong>IP is $0 EV against a jam of any size.</strong> Calling and folding are both worth $0 at equilibrium. So all of IP's EV comes from the green part: the times OOP checks. A bigger size lets OOP bluff more often. The bluffs themselves earn $0, but they push the green region to the right. Your value hands gain, and IP's loss comes <em>purely</em> from OOP checking less often.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. The range shape -->
+  <div class="card">
+    <div class="card-title">2 · Which Hands Count Towards MDF</div>
+    <div class="card-subtitle">A defending range from top to bottom, facing a polarized bet</div>
+    <div class="grid-2">
+      <div class="range-ladder">
+        <div class="rl-group rl-defend">
+          <div class="rl-row" style="background:#1a5c2a;">Trap</div>
+          <div class="rl-row" style="background:#1f6e34;">Value</div>
+          <div class="rl-row" style="background:#1a3a6b;">Bluffcatcher</div>
+          <div class="rl-row" style="background:#1a3a6b;">Bluffcatcher</div>
+          <div class="rl-row" style="background:#1a3a6b;">Bluffcatcher</div>
+          <div class="rl-brace">Beats the bettor's bluffs.<br><strong>This part has to reach MDF.</strong></div>
+        </div>
+        <div class="rl-line">▲ the bettor's bluffs sit here ▼</div>
+        <div class="rl-group rl-trash">
+          <div class="rl-row" style="background:#3a3a3a;">Trash</div>
+          <div class="rl-brace">Loses to the bluffs.<br><strong>Folds 100%, and that doesn't count against MDF.</strong></div>
+        </div>
+      </div>
+      <div>
+        <p style="margin-bottom:0.8rem;">MDF exists to make the bettor's bluffs indifferent between betting and checking. Against trash, a bluff wins the pot <em>either way</em>: the trash folds to a bet, and loses at showdown to a check. So trash has no effect on whether the bluff is profitable, and it can fold everything for free.</p>
+        <p>In KK/88/33 vs 99/77: when IP jams 77 as a bluff, OOP's 33 folds 100%. The 50% MDF is reached inside <strong>KK + 88</strong> only.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Scenarios -->
+  <div class="card">
+    <div class="card-title">3 · KK/88/33 vs 99/77: What Should KK Do?</div>
+    <div class="card-subtitle">Pot $100 · Stacks $100 · KK &gt; 99 &gt; 88 &gt; 77 &gt; 33 · IP has 6 combos of 99 and 6 of 77</div>
+    <div style="overflow-x:auto;">
+    <table class="compare-table" style="min-width:560px;">
+      <thead><tr><th>Scenario</th><th>KK</th><th>88</th><th>33</th><th>KK + 88</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Only OOP can jam</td><td>150</td><td>50</td><td>0</td><td>200</td><td style="color:var(--cream-dim)">Baseline: IP can't attack OOP's checks</td></tr>
+        <tr><td>Both can jam, KK always jams</td><td>150 <span style="color:var(--cream-dim)">(checking: 175)</span></td><td>25</td><td>0</td><td>175</td><td class="no">Not GTO: KK would rather check</td></tr>
+        <tr><td>Both can jam, KK always checks</td><td>100</td><td>50</td><td>0</td><td>150</td><td class="no">Not GTO: worse than always jamming</td></tr>
+        <tr><td><strong>Full GTO: KK mixes</strong></td><td><strong>150</strong></td><td><strong>33.33</strong></td><td><strong>0</strong></td><td><strong>183.33</strong></td><td class="yes">Highest</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="chart-wrap" style="margin-top:1rem;">
+      <div class="chart-title">KK + 88 EV by scenario</div>
+      <svg id="s3-chart" width="100%" height="190" viewBox="0 0 640 190"></svg>
+    </div>
+    <div class="insight-box">
+      <strong>Trapping raises the EV of your showdown value, not of the nuts.</strong> KK earns 150 whether it always jams or mixes. What changes is 88: some KK in the checking range stops IP from jamming freely, and 88 goes from 25 to 33.33. And if you don't have enough nuts to protect your SDV to begin with, the nuts become a pure check, earning 175 in that line at the expense of your SDV.
+    </div>
+  </div>
+
+  <!-- 4. Indifference square -->
+  <div class="card">
+    <div class="card-title">4 · The Indifference Square</div>
+    <div class="card-subtitle">Pick IP's betting volume against a check and against a jam. Betvol = the average money a player puts in: jamming $100 80% of the time is a betvol of $80.</div>
+    <div class="grid-2">
+      <div>
+        <div class="control-group">
+          <div class="control-label"><span>IP betvol against a check</span><span class="control-value" id="s4-x-display">$50</span></div>
+          <input type="range" id="s4-x" min="0" max="100" value="50" oninput="updateSquare()">
+          <div class="tick-row"><span class="tick tick-start">Never jams</span><span class="tick tick-end">Always jams</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>IP betvol against a jam</span><span class="control-value" id="s4-y-display">$50</span></div>
+          <input type="range" id="s4-y" min="0" max="100" value="50" oninput="updateSquare()">
+          <div class="tick-row"><span class="tick tick-start">Never calls</span><span class="tick tick-end">Always calls</span></div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;"><button class="mini-btn" onclick="snapSquare()">↺ Snap to GTO</button></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">KK jam EV</div><div class="stat-value" id="s4-kkj">$150</div><div class="stat-formula">pot + betvol vs jam</div></div>
+          <div class="stat-box"><div class="stat-label">KK check EV</div><div class="stat-value" id="s4-kkc">$150</div><div class="stat-formula">pot + betvol vs check</div></div>
+          <div class="stat-box"><div class="stat-label">33 jam EV</div><div class="stat-value" id="s4-33">$0</div><div class="stat-formula">fold% × 100 − call% × 100</div></div>
+          <div class="stat-box"><div class="stat-label">OOP's best response</div><div class="stat-value" id="s4-resp" style="font-size:1rem;">Mix both</div><div class="stat-formula" id="s4-resp-note"></div></div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="margin-top:0;">
+        <svg id="s4-chart" width="100%" height="360" viewBox="0 0 400 360"></svg>
+      </div>
+    </div>
+    <div class="insight-box">
+      <strong>KK always wins, so its EV is the starting pot plus villain's betvol in that line.</strong> Points on the <strong>diagonal</strong> make KK indifferent (equal betvols). Points on the <strong>horizontal line</strong> make 33 indifferent (IP calls 50%). Only where they cross are KK and 33 indifferent at the same time. Any other IP strategy gives OOP an exploit.
+    </div>
+  </div>
+
+  <!-- 5. Wardrobe & suitcase -->
+  <div class="card">
+    <div class="card-title">5 · The Wardrobe and the Suitcase: Solving Full GTO</div>
+    <div class="card-subtitle">The starting range is the wardrobe. The betting range is the suitcase. Betvol sets the size of the suitcase (to make KK indifferent), and bet size sets the ratio you fill it with.</div>
+    <div class="grid-2">
+      <div>
+        <div class="control-group">
+          <div class="control-label"><span>Jam size (pot $100)</span><span class="control-value" id="s5-s-display">$100</span></div>
+          <input type="range" id="s5-s" min="25" max="200" step="25" value="100" oninput="updateWardrobe()">
+          <div class="tick-row"><span class="tick tick-start">Quarter pot</span><span class="tick tick-end">2x pot</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>IP: combos of 99 / 77</span><span class="control-value" id="s5-ip-display">6 / 6</span></div>
+          <div style="display:flex;gap:0.75rem;">
+            <label class="mini-slider"><span>99</span><input type="range" id="s5-99" min="1" max="12" value="6" oninput="updateWardrobe()"></label>
+            <label class="mini-slider"><span>77</span><input type="range" id="s5-77" min="1" max="12" value="6" oninput="updateWardrobe()"></label>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>OOP: combos of KK / 88 / 33</span><span class="control-value" id="s5-oop-display">6 / 6 / 6</span></div>
+          <div style="display:flex;gap:0.75rem;">
+            <label class="mini-slider"><span>KK</span><input type="range" id="s5-kk" min="1" max="12" value="6" oninput="updateWardrobe()"></label>
+            <label class="mini-slider"><span>88</span><input type="range" id="s5-88" min="1" max="12" value="6" oninput="updateWardrobe()"></label>
+            <label class="mini-slider"><span>33</span><input type="range" id="s5-33" min="1" max="12" value="6" oninput="updateWardrobe()"></label>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">IP: wardrobe → suitcase (jams after a check)</div>
+          <div class="wd-label" id="s5-wd-label">Wardrobe: 12 combos</div>
+          <div class="range-bar" id="s5-wardrobe"></div>
+          <div class="wd-label" id="s5-sc-label">Suitcase: 6 combos</div>
+          <div class="range-bar" id="s5-suitcase"></div>
+          <div class="range-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>99 (value)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>77 (bluff)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#555"></div>Checks back</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">OOP: checking range facing IP's jam</div>
+          <div class="range-bar" id="s5-checkrange"></div>
+          <div class="range-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#1f6e34"></div>KK trap (calls)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#2980b9"></div>88 calls</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1a3a6b"></div>88 folds</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="insight-box" id="s5-status" style="margin-top:0;"></div>
+        <div class="stat-grid" style="margin-top:1rem;">
+          <div class="stat-box"><div class="stat-label">A · KK checks</div><div class="stat-value" id="s5-a">33%</div><div class="stat-formula" id="s5-a-n"></div></div>
+          <div class="stat-box"><div class="stat-label">B · 88 check-calls</div><div class="stat-value" id="s5-b">33%</div><div class="stat-formula" id="s5-b-n"></div></div>
+          <div class="stat-box"><div class="stat-label">C · 33 jams</div><div class="stat-value" id="s5-c">33%</div><div class="stat-formula" id="s5-c-n"></div></div>
+          <div class="stat-box"><div class="stat-label">D · 99 jams vs check</div><div class="stat-value" id="s5-d">67%</div><div class="stat-formula" id="s5-d-n"></div></div>
+          <div class="stat-box"><div class="stat-label">E · 77 jams vs check</div><div class="stat-value" id="s5-e">33%</div><div class="stat-formula" id="s5-e-n"></div></div>
+          <div class="stat-box"><div class="stat-label">IP calls a jam</div><div class="stat-value" id="s5-f">50%</div><div class="stat-formula">MDF = 1/(1+s)</div></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">EV KK</div><div class="stat-value" id="s5-ev-kk">150</div><div class="stat-formula">pot + betvol</div></div>
+          <div class="stat-box"><div class="stat-label">EV 88</div><div class="stat-value" id="s5-ev-88">33.33</div><div class="stat-formula">wins vs 77 check-backs</div></div>
+          <div class="stat-box"><div class="stat-label">EV 33</div><div class="stat-value">0</div><div class="stat-formula">indifferent bluff</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Two rules -->
+  <div class="card">
+    <div class="card-title">6 · Two Rules That Fall Out of This</div>
+    <div class="grid-2">
+      <div style="background:var(--bg3);border-radius:8px;padding:1rem 1.25rem;font-size:0.95rem;">
+        <div class="section-label">Thin value needs exactly 50% when called</div>
+        <p>A thin value hand (99) compares jamming with checking. Against hands that fold, both win the pot. Against hands that call, with equity <em>e</em>:</p>
+        <p style="margin:0.5rem 0;"><span class="formula">jam: e(P+S) − (1−e)S</span> <span class="formula">check: e·P</span></p>
+        <p>These are equal only when <strong>e = 50%</strong>, at <em>any</em> bet size. So OOP's calling range must be half traps (KK) and half catchers (88).</p>
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:1rem 1.25rem;font-size:0.95rem;">
+        <div class="section-label">Trap : SDV in the checking range</div>
+        <p>OOP must defend MDF of its checking range, and half the defenders are traps. So traps = MDF ÷ 2 of the checking range.</p>
+        <table class="compare-table" style="margin-top:0.5rem;">
+          <thead><tr><th>Bet size</th><th>Value : bluff</th><th>MDF</th><th>Trap : SDV</th></tr></thead>
+          <tbody id="s6-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ═══════════════════════════════ TRAP HANDS ═══════════════════════════════ -->
 <div id="traps" class="section">
   <div class="section-hero">
@@ -1741,6 +1997,7 @@ function showSection(id) {
   // Trigger updates for section-specific charts
   if (id === 'solving') initSolving();
   if (id === 'polarized') updatePolarized();
+  if (id === 'sdv') initSdv();
   if (id === 'traps') updateTraps();
   if (id === 'icm') { updateICM(); updateRiskPremium(); }
   if (id === 'synthesis') { updateSynthesis(); }
@@ -2974,11 +3231,195 @@ function initSolving() {
   if (!arrowState) loadArrowPreset(1);
 }
 
+
+// ═══════════════════════════════════════════════════════
+//  NUTS, AIR & SDV
+// ═══════════════════════════════════════════════════════
+const num = (v, d = 2) => (Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toString() : v.toFixed(d));
+
+function fillBar(id, segs) {
+  const el = document.getElementById(id);
+  const total = segs.reduce((a, s) => a + Math.max(0, s.v), 0) || 1;
+  el.innerHTML = segs.filter(s => s.v > 1e-9).map(s => {
+    const w = 100 * s.v / total;
+    return `<div class="range-segment" style="width:${w}%;background:${s.c};color:#fff;">${w > 11 ? s.t : ''}</div>`;
+  }).join('');
+}
+
+// ── 1. IP EV bar ──
+function updateSdvBar() {
+  const S = +document.getElementById('s1-s').value, s = S / 100;
+  const airBluff = s / (1 + s);
+  const jam = 0.5 + 0.5 * airBluff, chk = 1 - jam;
+  document.getElementById('s1-s-display').textContent = money(S);
+  document.getElementById('s1-jam').textContent = pct(jam, 1);
+  document.getElementById('s1-chk').textContent = pct(chk, 1);
+  document.getElementById('s1-ip').textContent = money(chk * 100);
+  document.getElementById('s1-oop').textContent = money(100 - chk * 100);
+  const bj = document.getElementById('s1-bar-jam'), bc = document.getElementById('s1-bar-chk');
+  bj.style.width = pct(jam, 2); bj.textContent = 'OOP jams ' + pct(jam);
+  bc.style.width = pct(chk, 2); bc.textContent = chk > 0.12 ? 'checks ' + pct(chk) : '';
+}
+
+// ── 3. Scenario chart ──
+function drawScenarioChart() {
+  const svg = document.getElementById('s3-chart');
+  svg.innerHTML = '';
+  const rows = [
+    ['Only OOP can jam', 150, 50],
+    ['KK always jams', 150, 25],
+    ['KK always checks', 100, 50],
+    ['Full GTO (KK mixes)', 150, 33.33]
+  ];
+  const l = 160, r = 620, max = 200, xs = v => l + (v / max) * (r - l);
+  [0, 50, 100, 150, 200].forEach(v => {
+    svg.appendChild(svgLine(xs(v), 8, xs(v), 160, {stroke: 'rgba(255,255,255,0.06)'}));
+    svg.appendChild(svgText(xs(v), 176, v, {fill: '#6a6060', 'font-size': '10', 'text-anchor': 'middle'}));
+  });
+  rows.forEach(([name, kk, e88], i) => {
+    const y = 14 + i * 37, h = 24, best = i === 3;
+    svg.appendChild(svgText(l - 8, y + 16, name, {fill: best ? '#d4af37' : '#c8c0b0', 'font-size': '11', 'text-anchor': 'end', 'font-weight': best ? 'bold' : 'normal'}));
+    svg.appendChild(makeSVGEl('rect', {x: xs(0), y, width: xs(kk) - xs(0), height: h, fill: '#8a7020'}));
+    svg.appendChild(makeSVGEl('rect', {x: xs(kk), y, width: xs(kk + e88) - xs(kk), height: h, fill: '#2980b9'}));
+    svg.appendChild(svgText(xs(kk) - 6, y + 16, 'KK ' + kk, {fill: '#fff', 'font-size': '10', 'text-anchor': 'end'}));
+    svg.appendChild(svgText(xs(kk + e88) + 6, y + 16, `88 ${num(e88)}  →  ${num(kk + e88)}`, {fill: best ? '#2ecc71' : '#c8c0b0', 'font-size': '10', 'font-weight': best ? 'bold' : 'normal'}));
+  });
+}
+
+// ── 4. Indifference square ──
+function snapSquare() {
+  document.getElementById('s4-x').value = 50;
+  document.getElementById('s4-y').value = 50;
+  updateSquare();
+}
+
+function updateSquare() {
+  const x = +document.getElementById('s4-x').value;
+  const y = +document.getElementById('s4-y').value;
+  document.getElementById('s4-x-display').textContent = money(x);
+  document.getElementById('s4-y-display').textContent = money(y);
+  const kkj = 100 + y, kkc = 100 + x, j33 = (100 - y) - y;
+  document.getElementById('s4-kkj').textContent = money(kkj);
+  document.getElementById('s4-kkc').textContent = money(kkc);
+  document.getElementById('s4-33').textContent = money(j33);
+  const kk = y > x ? 'jam' : y < x ? 'check' : 'mix';
+  const t = y < 50 ? 'jam' : y > 50 ? 'check' : 'mix';
+  const resp = document.getElementById('s4-resp');
+  resp.textContent = `KK ${kk} · 33 ${t}`;
+  resp.style.color = kk === 'mix' && t === 'mix' ? 'var(--green-bright)' : 'var(--red-bright)';
+  document.getElementById('s4-resp-note').textContent = kk === 'mix' && t === 'mix' ? 'both indifferent: no exploit' : 'OOP has an exploit';
+  drawSquare(x, y);
+}
+
+function drawSquare(px, py) {
+  const svg = document.getElementById('s4-chart');
+  svg.innerHTML = '';
+  const L = 70, T = 20, Z = 290;
+  const X = v => L + (v / 100) * Z, Y = v => T + Z - (v / 100) * Z;
+  const poly = (pts, fill) => svg.appendChild(makeSVGEl('polygon', {points: pts.map(([a, b]) => `${X(a)},${Y(b)}`).join(' '), fill}));
+  poly([[0, 50], [50, 50], [100, 100], [0, 100]], 'rgba(192,57,43,0.55)');
+  poly([[50, 50], [100, 50], [100, 100]], 'rgba(170,210,30,0.45)');
+  poly([[0, 0], [50, 50], [0, 50]], 'rgba(230,126,34,0.55)');
+  poly([[0, 0], [100, 0], [100, 50], [50, 50]], 'rgba(39,174,96,0.5)');
+  svg.appendChild(makeSVGEl('rect', {x: X(0), y: Y(100), width: Z, height: Z, fill: 'none', stroke: '#f5f0e8', 'stroke-width': 2}));
+  svg.appendChild(svgLine(X(0), Y(0), X(100), Y(100), {stroke: '#f5f0e8', 'stroke-width': 2.5}));
+  svg.appendChild(svgLine(X(0), Y(50), X(100), Y(50), {stroke: '#f5f0e8', 'stroke-width': 2.5}));
+  const lab = (a, b, l1, l2) => {
+    svg.appendChild(svgText(X(a), Y(b), l1, {fill: '#fff', 'font-size': '10', 'text-anchor': 'middle'}));
+    svg.appendChild(svgText(X(a), Y(b) + 13, l2, {fill: '#fff', 'font-size': '10', 'text-anchor': 'middle'}));
+  };
+  lab(32, 82, 'KK pure jam', '33 pure check');
+  lab(80, 64, 'KK pure check', '33 pure check');
+  lab(17, 36, 'KK pure jam', '33 pure jam');
+  lab(68, 20, 'KK pure check', '33 pure jam');
+  [0, 50, 100].forEach(v => {
+    svg.appendChild(svgText(X(v), Y(0) + 15, '$' + v, {fill: '#9a9080', 'font-size': '10', 'text-anchor': 'middle'}));
+    svg.appendChild(svgText(X(0) - 6, Y(v) + 4, '$' + v, {fill: '#9a9080', 'font-size': '10', 'text-anchor': 'end'}));
+  });
+  svg.appendChild(svgText(X(50), 352, 'IP betvol against a check', {fill: '#c8c0b0', 'font-size': '11', 'text-anchor': 'middle'}));
+  const yl = svgText(18, Y(50), 'IP betvol against a jam', {fill: '#c8c0b0', 'font-size': '11', 'text-anchor': 'middle'});
+  yl.setAttribute('transform', `rotate(-90 18 ${Y(50)})`);
+  svg.appendChild(yl);
+  svg.appendChild(makeSVGEl('circle', {cx: X(50), cy: Y(50), r: 4, fill: '#d4af37'}));
+  svg.appendChild(makeSVGEl('circle', {cx: X(px), cy: Y(py), r: 7, fill: '#f5f0e8', stroke: '#060f1a', 'stroke-width': 2.5}));
+}
+
+// ── 5. Wardrobe & suitcase ──
+function updateWardrobe() {
+  const g = id => +document.getElementById(id).value;
+  const S = g('s5-s'), s = S / 100;
+  const n99 = g('s5-99'), n77 = g('s5-77'), nKK = g('s5-kk'), n88 = g('s5-88'), n33 = g('s5-33');
+  document.getElementById('s5-s-display').textContent = money(S);
+  document.getElementById('s5-ip-display').textContent = `${n99} / ${n77}`;
+  document.getElementById('s5-oop-display').textContent = `${nKK} / ${n88} / ${n33}`;
+
+  const m = 1 / (1 + s);                    // MDF: IP calls a jam this often → betvol vs jam = m·S
+  const N = n99 + n77;
+  const J = m * N;                          // suitcase: IP must jam this many combos vs a check to match betvols
+  const v = J * (1 + s) / (1 + 2 * s);      // value : bluff = (1+s) : s
+  const b = J * s / (1 + 2 * s);
+  const kc = n88 * (m / 2) / (1 - m / 2);   // traps = MDF/2 of the checking range
+  const c88 = kc / n88;                     // 88 callers equal the KK traps
+  const kj = nKK - kc;
+  const b33 = kj * s / (1 + s);             // OOP's jam: bluff : value = s : (1+s)
+
+  const problems = [];
+  if (v > n99 + 1e-9) problems.push(`IP needs ${num(v)} combos of 99 to jam for value but only has ${n99}.`);
+  if (b > n77 + 1e-9) problems.push(`IP needs ${num(b)} combos of 77 to bluff but only has ${n77}.`);
+  if (kc > nKK + 1e-9) problems.push(`OOP needs ${num(kc)} KK traps to protect ${n88} combos of 88 but only has ${nKK}. KK becomes a pure check and the 88s are under-protected.`);
+  else if (b33 > n33 + 1e-9) problems.push(`OOP needs ${num(b33)} combos of 33 to bluff alongside ${num(kj)} jamming KK but only has ${n33}.`);
+
+  const st = document.getElementById('s5-status');
+  if (problems.length) {
+    st.innerHTML = '<strong>No fully mixed equilibrium with these combos.</strong> ' + problems.join(' ') + ' The numbers below show what the indifferences would require.';
+    st.style.borderLeftColor = 'var(--red-bright)';
+  } else {
+    st.innerHTML = `<strong>Suitcase size:</strong> IP calls a ${money(S)} jam ${pct(m)} of the time, a betvol of ${money(m * S)}. To make KK indifferent, IP's betvol against a check must match, so IP jams ${num(J)} of its ${N} combos. <strong>Suitcase ratio:</strong> fill it ${ratioText(1 + s, s)} value to bluffs, so ${num(v)} combos of 99 and ${num(b)} of 77.`;
+    st.style.borderLeftColor = '';
+  }
+
+  document.getElementById('s5-wd-label').textContent = `Wardrobe: ${N} combos`;
+  document.getElementById('s5-sc-label').textContent = `Suitcase: ${num(J)} combos jam (${pct(J / N)})`;
+  fillBar('s5-wardrobe', [{v: n99, c: '#c0392b', t: `99 ×${n99}`}, {v: n77, c: '#27ae60', t: `77 ×${n77}`}]);
+  fillBar('s5-suitcase', [{v: Math.min(v, n99), c: '#c0392b', t: `99 ×${num(Math.min(v, n99))}`}, {v: Math.min(b, n77), c: '#27ae60', t: `77 ×${num(Math.min(b, n77))}`}, {v: Math.max(0, N - Math.min(v, n99) - Math.min(b, n77)), c: '#555', t: 'check'}]);
+  const kcShow = Math.min(kc, nKK);
+  fillBar('s5-checkrange', [{v: kcShow, c: '#1f6e34', t: `KK ×${num(kcShow)}`}, {v: kc, c: '#2980b9', t: `88 ×${num(kc)}`}, {v: Math.max(0, n88 - kc), c: '#1a3a6b', t: `88 ×${num(n88 - kc)}`}]);
+
+  const set = (id, val, note) => { document.getElementById(id).textContent = val; document.getElementById(id + '-n').textContent = note; };
+  set('s5-a', pct(Math.min(1, kc / nKK)), `${num(kc)} of ${nKK} (trap : SDV = ${ratioText(m / 2, 1 - m / 2)})`);
+  set('s5-b', pct(c88), `${num(kc)} of ${n88}, matching the traps`);
+  set('s5-c', pct(Math.min(1, b33 / n33)), `${num(b33)} of ${n33} (${ratioText(1 + s, s)} with ${num(Math.max(0, kj))} KK)`);
+  set('s5-d', pct(Math.min(1, v / n99)), `${num(v)} of ${n99}`);
+  set('s5-e', pct(Math.min(1, b / n77)), `${num(b)} of ${n77}`);
+  document.getElementById('s5-f').textContent = pct(m);
+  document.getElementById('s5-ev-kk').textContent = num(100 + m * S);
+  document.getElementById('s5-ev-88').textContent = num(100 * Math.max(0, n77 - b) / N);
+}
+
+// ── 6. Trap table ──
+function buildTrapTable() {
+  const rows = [[1 / 3, '⅓ pot'], [0.5, '½ pot'], [0.75, '¾ pot'], [1, 'Pot'], [1.5, '1.5x pot'], [2, '2x pot']];
+  document.getElementById('s6-table').innerHTML = rows.map(([s, name]) => {
+    const m = 1 / (1 + s);
+    const hl = s === 1 ? ' style="color:var(--gold)"' : '';
+    return `<tr${hl}><td>${name}</td><td>${ratioText(1 + s, s)}</td><td>${pct(m)}</td><td>${ratioText(m / 2, 1 - m / 2)}</td></tr>`;
+  }).join('');
+}
+
+function initSdv() {
+  updateSdvBar();
+  drawScenarioChart();
+  updateSquare();
+  updateWardrobe();
+  buildTrapTable();
+}
+
 // ═══════════════════════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════════════════════
 updatePolarized();
 initSolving();
+initSdv();
 </script>
 </body>
 </html>
