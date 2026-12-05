@@ -1989,11 +1989,14 @@ svg text {
 // ═══════════════════════════════════════════════════════
 //  NAVIGATION
 // ═══════════════════════════════════════════════════════
-function showSection(id) {
+function showSection(id, fromHash) {
+  if (!document.getElementById(id)) return;
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('onclick') === `showSection('${id}')`));
   document.getElementById(id).classList.add('active');
-  event.target.classList.add('active');
+  const btn = document.querySelector('.nav-btn.active');
+  if (btn) btn.scrollIntoView({block: 'nearest', inline: 'center'});
+  if (!fromHash && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
   // Trigger updates for section-specific charts
   if (id === 'solving') initSolving();
   if (id === 'polarized') updatePolarized();
@@ -3420,6 +3423,8 @@ function initSdv() {
 updatePolarized();
 initSolving();
 initSdv();
+if (location.hash) showSection(location.hash.slice(1), true);
+window.addEventListener('hashchange', () => showSection(location.hash.slice(1), true));
 </script>
 </body>
 </html>
